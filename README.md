@@ -14,6 +14,15 @@ Open the printed loopback address and press Ctrl+C to stop. Change the numeric f
 
 Run `node --check app.mjs`, `node --check serve.mjs`, `node --test` and `node pivot.mjs example.json` to verify the source and command-line example.
 
+### Compare two synthetic projects
+
+```sh
+node pivot.mjs example.json
+node pivot.mjs ruled-out.json
+```
+
+The default project returns **Unknown**. Neither check rules it out, and a fit remains unproven. In the browser, change only **Door opening** from 90 to 70 or use **Open project** to load `ruled-out.json`. Expect **Ruled out in this model**. Even with uncertainty of ±2, the narrowest item (78) exceeds the widest doorway (72). Reopen `example.json` to restore the defaults.
+
 For the browser regression check, run `npm ci`, `npx playwright install chromium`, then `npm run test:browser`. This covers the initial diagram, door changes, saving and opening a project, a manual edit made during an import, and desktop and mobile layouts. Browser tooling is a development dependency. Set `PIVOT_BROWSER_CHANNEL` to `msedge` or `chrome` to use an installed browser.
 
 ## Method and limitations

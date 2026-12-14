@@ -65,6 +65,20 @@ try {
   for (const [width, height] of [[1440, 1000], [390, 844]]) {
     await page.setViewportSize({ width, height });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert(await page.locator('#file').isHidden());
+    for (const file of ['ruled-out.json', 'example.json']) {
+      const chooser = page.waitForEvent('filechooser');
+      await page.getByRole('button', { name: 'Open project' }).click();
+      await (await chooser).setFiles(file);
+      await page.waitForFunction(() => document.querySelector('#file').files.length === 0);
+      const unknown = file === 'example.json';
+      assert.equal(await page.locator('#result').innerText(), unknown ? 'Unknown' : 'Ruled out in this model');
+      assert.equal(await page.locator('.result-icon').isVisible(), unknown);
+      const corridor = page.locator('#diagram text').filter({hasText: 'Corridor A'});
+      // The right door post is at x=180 in the SVG viewBox.
+      assert(await corridor.evaluate(label => label.getBBox().x > 182));
+      assert.equal(await page.locator('#error').innerText(), '');
+    }
     if (process.env.PIVOT_SCREENSHOT_DIR) {
       await mkdir(process.env.PIVOT_SCREENSHOT_DIR, { recursive: true });
       await page.screenshot({ path: path.join(process.env.PIVOT_SCREENSHOT_DIR, `pivot-${width}.png`) });

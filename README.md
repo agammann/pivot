@@ -21,6 +21,8 @@ node pivot.mjs example.json
 node pivot.mjs ruled-out.json
 ```
 
+Both commands print an `optimisticLineLimit` of about 288.5. This is the maximum length of a zero-thickness line that can turn when both corridors are as wide as the measurements allow. It gives no measure of clearance between the item and the walls. Even a shorter item can catch on the corner because it has width.
+
 The default project returns **Unknown**. Neither check rules it out, and a fit remains unproven. In the browser, change only **Door opening** from 90 to 70 or use **Open project** to load `ruled-out.json`. Expect **Ruled out in this model**. Even with uncertainty of ±2, the narrowest item (78) exceeds the widest doorway (72). Reopen `example.json` to restore the defaults.
 
 For the browser regression check, run `npm ci`, `npx playwright install chromium`, then `npm run test:browser`. This covers the initial diagram, door changes, saving and opening a project, a manual edit made during an import, and desktop and mobile layouts. Browser tooling is a development dependency. Set `PIVOT_BROWSER_CHANNEL` to `msedge` or `chrome` to use an installed browser.

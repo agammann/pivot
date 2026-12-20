@@ -29,6 +29,16 @@ try {
   assert.equal(await page.locator('[name=width]').inputValue(), '80');
   assert(await page.locator('#diagram path').count() > 0);
   assert.equal(await page.locator('#error').innerText(), '');
+  for (const [door, verdict, comparison] of [
+    ['75.9999', 'Ruled out in this model', 'above the widest opening (77.9999)'],
+    ['76', 'Unknown', 'within tolerance of the widest opening (78)'],
+    ['75.99999999999999', 'Unknown', 'within tolerance of'],
+  ]) {
+    await page.locator('[name=door]').fill(door);
+    assert.equal(await page.locator('#door-label').textContent(), 'Door ' + door);
+    assert.equal(await page.locator('#result').innerText(), verdict);
+    assert.ok((await page.locator('#explanation').innerText()).includes('minimum item span (78) is ' + comparison));
+  }
   await page.locator('[name=door]').fill('1');
   assert.equal(await page.locator('#result').innerText(), 'Ruled out in this model');
 

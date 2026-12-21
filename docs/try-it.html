@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Pivot · Doorway and turn</title>
+<style>
+* { box-sizing: border-box }
+body, h1, h2, h3, p { margin: 0 }
+body { font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
+a { color: inherit; text-underline-offset: .2em }
+button, input { color: inherit; font: inherit }
+button, label { cursor: pointer }
+:focus-visible { outline: 3px solid #2367dc; outline-offset: 3px }
+
+:root { color: #163a3b; background: #f4f6f3; --ink: #103f3e; --line: #d3dfd9 }
+body { font-family: "Segoe UI", Arial, sans-serif }
+main, nav { width: min(1140px, 92%); margin: auto }
+header { background: white; border-bottom: 1px solid var(--line) }
+nav, nav b, .title, .quick, footer, .fields, .line { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+nav { height: 66px }
+nav b { font-size: 25px; letter-spacing: -1px; gap: 8px }
+button, a { font-weight: 600; font-size: 15px }
+button { background: white; border: 1px solid #85a49e; border-radius: 6px; padding: 10px 16px }
+button:hover { background: #e1eeea }
+.title { margin: 32px 0 24px }
+h1 { font-size: clamp(29px, 4vw, 42px); line-height: 1.1; letter-spacing: -.045em }
+.title p, .hint, footer { color: #4e6563 }
+.title p { margin-top: 6px }
+.grid { display: grid; grid-template-columns: 36fr 64fr; grid-template-rows: auto 1fr; column-gap: 24px }
+.primary, .more, .study { background: white; border: 1px solid var(--line); padding: 26px; min-width: 0 }
+.primary { position: relative; z-index: 1; border-radius: 12px 12px 0 0; border-bottom: 0; padding-bottom: 0 }
+.more { border-radius: 0 0 12px 12px; border-top: 0; padding-top: 0 }
+.quick { gap: 8px }
+.quick button { flex: 1; padding-inline: 8px }
+button[aria-pressed=true] { color: white; background: #10625c; border-color: #10625c }
+.fields { gap: 16px; margin-top: 16px }
+label { display: block; font-size: 15px; font-weight: 600; flex: 1; min-width: 0 }
+input { display: block; border: 1px solid #92aba5; border-radius: 6px; padding: 9px 10px; font: 17px/1.4 ui-monospace, monospace; width: 100%; margin-top: 5px }
+input:invalid { border-color: #ac4523 }
+.primary label { font-size: 19px; letter-spacing: -.02em }
+.primary input { margin: 10px 0; font-size: 20px }
+h3 { font-size: 18px; letter-spacing: -.02em; border-top: 1px solid var(--line); padding-top: 18px; margin: 22px 0 0 }
+.hint { margin-top: 12px }
+.study { grid-column: 2; grid-row: 1/3; border-radius: 12px; padding: 0; align-self: start; overflow-wrap: anywhere }
+.board { border-radius: 11px 11px 0 0; background-color: #103839; background-image: linear-gradient(#ffffff0a 1px, transparent 1px), linear-gradient(90deg,#ffffff0a 1px, transparent 1px); background-size: 24px 24px; color: #e0efea; padding: 12px }
+svg#drawing { display: block; width: 100%; height: auto; max-height: 310px; margin: 0 auto }
+.board p { text-align: center; font-size: 14px; margin: 4px 0 }
+svg text { font: 600 16px ui-monospace, monospace; fill: #e4faf1; text-anchor: middle }
+#doorLabel { fill: #ffda87 }
+#checks { padding: 22px 26px }
+h2 { font-size: 28px; line-height: 1.2; letter-spacing: -.035em; color: #165f5b; margin-bottom: 6px }
+.fail { color: #a63b16 }
+#reason { margin-bottom: 16px }
+.line { border-top: 1px solid var(--line); padding: 12px 0 2px; margin-top: 10px; flex-wrap: wrap; gap: 3px }
+.line span { font: 600 16px/1.5 ui-monospace, monospace; max-width: 100% }
+.detail { color: #415d5c }
+footer { align-items: baseline; flex-wrap: wrap; margin: 22px 0 35px }
+footer div { display: flex; gap: 18px }
+footer a { color: #154f49 }
+@media (max-width: 980px) {
+  .grid { grid-template-columns: 315px minmax(0,1fr); column-gap: 14px }
+  .primary, .more { padding-inline: 18px }
+  #checks { padding: 18px }
+}
+@media (max-width: 805px) {
+  main, nav { width: min(94%, 560px) }
+  nav { height: 54px }
+  .title { margin: 18px 0 12px; gap: 4px; flex-wrap: wrap }
+  .title div { display: contents }
+  .title p { width: 100%; order: 2; margin-top: 0 }
+  button { padding: 9px 12px }
+  .grid { display: flex; flex-direction: column; gap: 12px }
+  .primary, .more { border: 1px solid var(--line); border-radius: 10px; padding: 14px }
+  .primary { display: flex; align-items: end; gap: 12px }
+  .primary input { font-size: 17px; margin: 5px 0 0 }
+  .primary label { font-size: 16px }
+  .quick button { white-space: nowrap; height: 44px; padding: 8px 12px }
+  .study { width: 100% }
+  .board { padding: 6px 0 }
+  .board p { margin: 0 }
+  #checks { padding: 14px }
+  h2 { font-size: 24px }
+  .line { padding-top: 8px; margin-top: 8px }
+  #reason { margin-bottom: 8px }
+  .more h3:first-child { margin: 0; border: 0; padding: 0 }
+}
+@media (max-width: 360px) {
+  .quick button { padding: 6px }
+  h1 { font-size: 25px }
+  .primary { gap: 6px; padding: 10px }
+}
+</style>
+</head>
+<body>
+<header><nav>
+  <b><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true">
+    <path fill="#10625c" d="M1 19h12V2h17v9H22v17H1z"/>
+    <circle cx="6" cy="8" r="5" fill="#e49936"/>
+  </svg>Pivot</b>
+  <a href="https://github.com/agammann/pivot">GitHub</a>
+</nav></header>
+<main>
+  <div class="title">
+    <div><h1>Doorway and turn</h1><p>Synthetic rectangle · Use one unit throughout.</p></div>
+    <button id="reset">Reset</button>
+  </div>
+  <div class="grid">
+    <div class="primary">
+      <label>Door opening<input type="number" name="door" step="any" min="0" required inputmode="decimal"></label>
+      <div class="quick" role="group" aria-label="Change only the door opening">
+        <button data-door="70">70 units</button>
+        <button data-door="90">90 units</button>
+      </div>
+    </div>
+    <section class="study" aria-label="Model checks">
+      <div class="board">
+        <svg id="drawing" viewBox="0 0 400 220" role="img" aria-labelledby="caption">
+          <title id="caption">Item, door opening and right-angle corridors</title>
+          <defs>
+            <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="7" height="7" fill="#215657"/>
+              <path d="M0 0V7" stroke="#8dd9c1" stroke-width="2"/>
+            </pattern>
+          </defs>
+          <g id="drawingParts">
+            <g fill="none" stroke="#9de4cf" stroke-width="1.4">
+              <rect id="item" fill="url(#hatch)"/>
+              <rect id="margin" stroke-dasharray="4 3"/>
+              <path id="dims"/>
+              <path id="hall" fill="#26585a" stroke-width="2.5"/>
+              <path id="hDims"/>
+            </g>
+            <g fill="none" stroke="#ffda87">
+              <path id="posts" stroke-width="8"/>
+              <path id="span" stroke-width="1.6"/>
+            </g>
+            <text id="longLabel" x="90" y="23"></text>
+            <text id="shortLabel" transform="translate(208 83) rotate(-90)"></text>
+            <text id="doorLabel" x="105" y="210"></text>
+            <text id="aLabel" x="270" y="210"></text>
+            <text id="bLabel" x="335" y="23"></text>
+          </g>
+        </svg>
+        <p id="legend">Schematic only · Separate scales · No path shown</p>
+      </div>
+      <div id="checks" aria-live="polite" aria-atomic="true">
+        <h2 id="result"></h2><p id="reason"></p>
+        <div id="bounds">
+          <div class="line"><b>Door limit</b><span id="doorTest"></span></div>
+          <p class="detail" id="doorNote"></p>
+          <div class="line"><b>Turn limit</b><span id="turnTest"></span></div>
+          <p class="detail" id="turnNote"></p>
+        </div>
+      </div>
+    </section>
+    <div class="more">
+      <h3>Item and corridors</h3>
+      <div class="fields">
+        <label>Length<input name="length" type="number" step="any" min="0" required inputmode="decimal"></label>
+        <label>Width<input name="width" type="number" step="any" min="0" required inputmode="decimal"></label>
+      </div>
+      <div class="fields">
+        <label>Corridor A<input name="corridorA" type="number" step="any" min="0" required inputmode="decimal"></label>
+        <label>Corridor B<input name="corridorB" type="number" step="any" min="0" required inputmode="decimal"></label>
+      </div>
+      <h3>Allowances</h3>
+      <div class="fields">
+        <label>Uncertainty ±<input name="uncertainty" type="number" step="any" min="0" required inputmode="decimal"></label>
+        <label>Side margin<input name="margin" type="number" step="any" min="0" required inputmode="decimal"></label>
+      </div>
+      <p class="hint">Each measurement can vary independently. Margin adds space on every side of the item.</p>
+    </div>
+  </div>
+  <footer>
+    <p>Local 2D model only. Neither check can establish fit or safety for a real move.</p>
+    <div><a href="https://github.com/agammann/pivot/blob/e277ae5fbd39f20210aa040bbce40628b3f0841c/geometry.mjs">Geometry source</a><a href="https://github.com/agammann/pivot/blob/e277ae5fbd39f20210aa040bbce40628b3f0841c/example.json">Sample data</a></div>
+  </footer>
+</main>
+<script>
+// geometry.mjs, inlined for offline use.
+// Avoid ruling out cases where only floating-point rounding separates the values.
+function compareBound(value, bound) {
+  const tolerance = 8 * Math.max(Number.MIN_VALUE, Number.EPSILON * Math.max(value, bound));
+  if (Math.abs(value - bound) <= tolerance) return 'within tolerance of';
+  return value > bound ? 'above' : 'below';
+}
+
+/** Necessary conditions only; dimensions share a unit, uncertainty is absolute per measurement. */
+function assess(p) {
+  const fields = ['length','width','door','corridorA','corridorB','uncertainty','margin'];
+  if (!p || fields.some(k => typeof p[k] !== 'number' || !Number.isFinite(p[k])) || fields.some(k => !['uncertainty','margin'].includes(k) && p[k] <= 0) || p.uncertainty < 0 || p.margin < 0 || p.length <= p.uncertainty || p.width <= p.uncertainty) throw new Error('Enter positive measurements and non-negative uncertainty and margin. Uncertainty must be smaller than both item dimensions.');
+  const u = p.uncertainty, m = p.margin;
+  const short = Math.min(p.length, p.width) - u + 2*m;
+  const long = Math.max(p.length, p.width) - u + 2*m;
+  const a = p.corridorA + u, b = p.corridorB + u;
+  const door = p.door + u;
+  const scale = Math.max(a, b);
+  const ratio = Math.min(a, b) / scale;
+  const limit = scale * (1 + ratio ** (2/3)) ** (3/2);
+  if (![short, long, door, limit].every(Number.isFinite)) throw new Error('Measurements exceed the finite calculation range.');
+  const reasons = [];
+  const doorCheck = {minimumSpan: short, maximumOpening: door, comparison: compareBound(short, door)};
+  if (doorCheck.comparison === 'above') reasons.push('Even the smallest item plus margin exceeds the widest possible doorway.');
+  if (compareBound(long, limit) === 'above') reasons.push('Even a zero-thickness line as long as the item plus margin exceeds the ideal L-turn bound.');
+  return {result: reasons.length ? 'ruled out in the ideal 2D model' : 'unknown', reasons, doorCheck, optimisticLineLimit: limit};
+}
+
+const byId = id => document.getElementById(id);
+const fields = [...document.querySelectorAll('input')];
+const sample = {length:200, width:80, door:90, corridorA:100, corridorB:100, uncertainty:2, margin:0};
+const path = (id, d) => byId(id).setAttribute('d', d);
+const label = n => String(n).length <= 7 ? n : n.toExponential(1);
+
+function draw(p) {
+  // Reserve space for labels even with extreme aspect ratios.
+  const w = Math.max(6, Math.min(72, 144 * (p.width / p.length)));
+  const l = Math.max(6, Math.min(144, 72 * (p.length / p.width)));
+  const x = 90 - l/2, y = 83 - w/2;
+  const pad = Math.min(8, p.margin / p.length * l);
+  byId('margin').style.display = pad ? '' : 'none';
+  for (const [id, extra] of [['item',0], ['margin',pad]]) {
+    const box = byId(id);
+    box.setAttribute('x', x-extra);
+    box.setAttribute('y', y-extra);
+    box.setAttribute('width', l+2*extra);
+    box.setAttribute('height', w+2*extra);
+  }
+  path('dims', `M${x} 29v10m0 -5h${l}m0 -5v10 M180 ${y}h10m-5 0v${w}m-5 0h10`);
+  byId('longLabel').textContent = label(p.length);
+  byId('shortLabel').textContent = label(p.width);
+  const gap = Math.min(84, Math.max(3, 58 * (p.door / Math.min(p.width,p.length))));
+  path('posts', `M10 167H${105-gap}M${105+gap} 167H200`);
+  path('span', `M${105-gap} 151v37m0 -6h${2*gap}m0 6v-37`);
+  const doorLabel = byId('doorLabel');
+  doorLabel.textContent = 'Door ' + document.querySelector('[name=door]').value;
+  doorLabel.removeAttribute('textLength');
+  if (doorLabel.getComputedTextLength() > 197) {
+    doorLabel.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    doorLabel.setAttribute('textLength', 197);
+  }
+  const a = 64 * Math.max(.18, Math.min(1, p.corridorA / p.corridorB));
+  const b = 64 * Math.max(.18, Math.min(1, p.corridorB / p.corridorA));
+  const left = 335-b/2, right = 335+b/2;
+  path('hall', `M235 ${182-a}H${left}V46H${right}V182H235Z`);
+  path('hDims', `M${left} 29v10m0 -5h${b}m0 -5v10M255 182h10m-5 0v-${a}m-5 0h10`);
+  byId('aLabel').textContent = 'A ' + label(p.corridorA);
+  byId('bLabel').textContent = 'B ' + label(p.corridorB);
+  byId('caption').textContent = `Item ${p.length} by ${p.width}, door ${p.door}, corridors A ${p.corridorA} and B ${p.corridorB}.`;
+}
+
+function check(id, value, bound) {
+  const comparison = compareBound(value, bound);
+  const symbol = comparison === 'above' ? ' > ' : comparison === 'below' ? ' < ' : ' ≈ ';
+  const round = id === 'turnTest' && Math.abs(value - bound) > .1 && bound >= 1;
+  const shown = round ? Number(bound.toFixed(2)) : bound;
+  byId(id).textContent = value + symbol + shown + (shown === bound ? '' : ' (rounded)');
+  byId(id).classList.toggle('fail', comparison === 'above');
+  return comparison;
+}
+
+function render() {
+  const p = Object.fromEntries(fields.map(input => [input.name, input.valueAsNumber]));
+  for (const button of document.querySelectorAll('[data-door]')) {
+    button.setAttribute('aria-pressed', p.door === Number(button.dataset.door));
+  }
+  let assessment;
+  try {
+    assessment = assess(p);
+  } catch (error) {
+    byId('result').textContent = 'Check measurements';
+    byId('result').className = 'fail';
+    byId('reason').textContent = error.message;
+    byId('bounds').hidden = true;
+    byId('drawing').style.display = 'none';
+    byId('legend').textContent = 'Complete valid measurements to see the schematic.';
+    return;
+  }
+  byId('bounds').hidden = false;
+  byId('drawing').style.display = 'block';
+  byId('legend').textContent = 'Schematic only · Separate scales · No path shown';
+  draw(p);
+  const {doorCheck, optimisticLineLimit, reasons} = assessment;
+  const {minimumSpan, maximumOpening} = doorCheck;
+  const long = Math.max(p.length, p.width) - p.uncertainty + 2*p.margin;
+  const door = check('doorTest', minimumSpan, maximumOpening);
+  const equality = minimumSpan - p.uncertainty;
+  const boundary = equality > 0 ? ' The bounds meet at a door opening of ' + equality + '.' :
+    ' No positive opening fails this width check.';
+  const turn = check('turnTest', long, optimisticLineLimit);
+  byId('result').textContent = reasons.length ? 'Ruled out in this model' : 'Unknown';
+  byId('result').className = reasons.length ? 'fail' : '';
+  byId('reason').textContent = reasons.length ? reasons.join(' ') :
+    'Neither limit rules this out. A fit remains unproven.';
+  byId('doorNote').textContent = `Minimum span (${Math.min(p.length,p.width)} − ${p.uncertainty} + ${2*p.margin}) is ${door} the widest opening (${p.door} + ${p.uncertainty}).` + boundary;
+  byId('turnNote').textContent = 'Minimum long side with margin is ' + turn +
+    ' the turn limit for a zero-thickness line.';
+}
+function reset() {
+  for (const field of fields) field.value = sample[field.name];
+  render();
+}
+for (const button of document.querySelectorAll('[data-door]')) {
+  button.onclick = () => {
+    document.querySelector('[name=door]').value = button.dataset.door;
+    render();
+  };
+}
+document.querySelector('.grid').addEventListener('input', render);
+byId('reset').onclick = reset;
+reset();
+</script>
+<!--
+MIT License
+
+Copyright (c) 2026 Pivot contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
+</body>
+</html>

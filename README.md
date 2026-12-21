@@ -9,6 +9,8 @@ Will a 200 × 80 rectangle pass through a doorway if every measurement could be 
 | [70 units](ruled-out.json) | **Ruled out in this model** | Even the narrowest item (78) exceeds the widest opening (72). |
 | [90 units](example.json) | **Unknown** | Passing the width check alone cannot establish that the item fits. |
 
+**[Change the doorway width](https://project-demos.alx21.chatgpt.site/pivot/)** · [Demo source](https://github.com/agammann/pivot/blob/main/docs/try-it.html)
+
 ## Try it
 
 Install Node.js 20 or newer; no packages, network, or account are needed.

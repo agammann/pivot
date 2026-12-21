@@ -4,6 +4,7 @@ try {
   const path = process.argv[2];
   if (!path) throw new Error('Usage: node pivot.mjs example.json');
   const data = JSON.parse(await readFile(path, 'utf8'));
+  if (data?.version !== 1) throw new Error('Unsupported project version. Expected numeric version 1.');
   const result = assess(data);
   console.log(JSON.stringify(result, null, 2));
   console.log('optimisticLineLimit is the longest zero-thickness line that can turn at the widest possible corridor widths. It does not measure clearance for the item.');

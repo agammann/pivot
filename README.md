@@ -2,6 +2,13 @@
 
 Pivot checks two limits for a rigid rectangular item, a clear doorway and an ideal right-angle corridor. It can rule out a case within that model. Other results are **unknown** and need separate assessment. The app runs locally and shows a schematic and measurement checklist.
 
+Will a 200 × 80 rectangle pass through a doorway if every measurement could be off by 2?
+
+| Doorway | Result | Why |
+| --- | --- | --- |
+| [70 units](ruled-out.json) | **Ruled out in this model** | Even the narrowest item (78) exceeds the widest opening (72). |
+| [90 units](example.json) | **Unknown** | Passing the width check alone cannot establish that the item fits. |
+
 ## Try it
 
 Install Node.js 20 or newer; no packages, network, or account are needed.

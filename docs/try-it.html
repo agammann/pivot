@@ -113,6 +113,11 @@ footer a { color: #154f49 }
         <button data-door="70">70 units</button>
         <button data-door="90">90 units</button>
       </div>
+      <div class="quick" role="group" aria-label="Load furniture and corridor preset">
+        <button data-preset="sofa">Sofa · narrow door</button>
+        <button data-preset="cabinet">Cabinet · tight turn</button>
+        <button data-preset="chair">Chair · wider route</button>
+      </div>
     </div>
     <section class="study" aria-label="Model checks">
       <div class="board">
@@ -304,6 +309,17 @@ function reset() {
 for (const button of document.querySelectorAll('[data-door]')) {
   button.onclick = () => {
     document.querySelector('[name=door]').value = button.dataset.door;
+    render();
+  };
+}
+const presets = {
+  sofa:{...sample,length:210,width:90,door:72},
+  cabinet:{...sample,length:250,width:45,door:100,corridorA:50,corridorB:50,uncertainty:0},
+  chair:{...sample,length:80,width:65,door:100,corridorA:130,corridorB:130}
+};
+for (const button of document.querySelectorAll('[data-preset]')) {
+  button.onclick = () => {
+    for (const field of fields) field.value = presets[button.dataset.preset][field.name];
     render();
   };
 }

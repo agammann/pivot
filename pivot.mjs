@@ -3,7 +3,8 @@ import { assess } from './geometry.mjs';
 try {
   const path = process.argv[2];
   if (!path) throw new Error('Usage: node pivot.mjs example.json');
-  const data = JSON.parse(await readFile(path, 'utf8'));
+  const text = await readFile(path, 'utf8');
+  const data = JSON.parse(text.replace(/^\uFEFF/, ''));
   if (data?.version !== 1) throw new Error('Unsupported project version. Expected numeric version 1.');
   const result = assess(data);
   console.log(JSON.stringify(result, null, 2));

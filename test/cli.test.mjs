@@ -30,3 +30,24 @@ test('CLI accepts only numeric project version 1 and leaves input intact', t => 
     }
   }
 });
+
+test('CLI ignores exactly one leading UTF-8 BOM', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'pivot-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, 'project.json');
+  const example = readFileSync(new URL('../example.json', import.meta.url), 'utf8');
+  const run = input => {
+    writeFileSync(path, input);
+    return spawnSync(process.execPath, [cli, path], { encoding: 'utf8' });
+  };
+
+  const { status, stdout, stderr } = run('\uFEFF' + example);
+  assert.equal(status, 0, stderr);
+  assert.equal(stdout, run(example).stdout);
+  for (const input of ['\uFEFF\uFEFF' + example, ' \uFEFF' + example, example.replace('{', '{\uFEFF')]) {
+    const result = run(input);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /JSON/);
+  }
+});
